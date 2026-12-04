@@ -31,13 +31,21 @@ function postChunk(port, bytes) {
   }
 }
 
+function requestBody(method, body) {
+  if (body == null || method === "GET" || method === "HEAD") return undefined;
+  if (body instanceof Uint8Array) return body;
+  if (Array.isArray(body)) return new Uint8Array(body);
+  return body;
+}
+
 async function forward(port, msg) {
   const stop = keepPortAlive(port);
   try {
+    const method = msg.method || "GET";
     const response = await fetch(msg.url, {
-      method: msg.method || "GET",
+      method,
       headers: msg.headers || {},
-      body: msg.body == null || msg.method === "GET" || msg.method === "HEAD" ? undefined : msg.body,
+      body: requestBody(method, msg.body),
     });
     const headers = [];
     response.headers.forEach((value, key) => headers.push([key, value]));
@@ -46,6 +54,7 @@ async function forward(port, msg) {
       status: response.status,
       statusText: response.statusText,
       headers,
+      finalUrl: response.url,
     });
     if (!response.body) {
       port.postMessage({ type: "done" });
