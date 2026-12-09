@@ -1,12 +1,19 @@
 {
   "manifest_version": 3,
   "name": "BrowserHarness",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Lets the BrowserHarness page call model servers and public URLs that do not allow this website.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "browserharness@local.invalid",
+      "strict_min_version": "109.0"
+    }
+  },
   "permissions": [],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {

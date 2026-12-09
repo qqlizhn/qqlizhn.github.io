@@ -1,4 +1,16 @@
+const api = typeof chrome !== "undefined" ? chrome : browser;
+
 let armed = false;
+let enabled = false;
+
+function portableBody(body) {
+  if (body == null || Array.isArray(body)) return body ?? null;
+  if (body instanceof Uint8Array) return Array.from(body);
+  if (ArrayBuffer.isView(body)) {
+    return Array.from(new Uint8Array(body.buffer, body.byteOffset, body.byteLength));
+  }
+  return body;
+}
 
 function isBrowserHarnessPage() {
   return Boolean(document.querySelector('meta[name="browserharness"]'));
@@ -10,7 +22,7 @@ function onPageMessage(event) {
   if (!data || data.source !== "browserharness-page" || data.type !== "fetch") return;
   if (!isBrowserHarnessPage()) return;
 
-  const port = chrome.runtime.connect({ name: "browserharness-fetch" });
+  const port = api.runtime.connect({ name: "browserharness-fetch" });
   let finished = false;
   const ping = setInterval(() => {
     try {
@@ -35,7 +47,7 @@ function onPageMessage(event) {
     clearInterval(ping);
     if (finished) return;
     finished = true;
-    const reason = chrome.runtime.lastError?.message || "Extension disconnected";
+    const reason = api.runtime.lastError?.message || "Extension disconnected";
     window.postMessage(
       { source: "browserharness-extension", id: data.id, type: "error", message: reason },
       window.location.origin,
@@ -45,12 +57,14 @@ function onPageMessage(event) {
     url: data.url,
     method: data.method,
     headers: data.headers,
-    body: data.body,
+    body: portableBody(data.body),
   });
 }
 
 function enablePage() {
-  document.documentElement.dataset.browserharnessExtension = chrome.runtime.getManifest().version;
+  if (enabled) return;
+  enabled = true;
+  document.documentElement.dataset.browserharnessExtension = api.runtime.getManifest().version;
   window.dispatchEvent(new Event("browserharness-extension-ready"));
 }
 
@@ -58,7 +72,17 @@ function arm() {
   if (armed || !isBrowserHarnessPage()) return false;
   armed = true;
   window.addEventListener("message", onPageMessage);
-  chrome.runtime.sendMessage({ type: "allow-cors" }).then(enablePage, enablePage);
+  try {
+    const pending = api.runtime.sendMessage({ type: "allow-cors" }, () => {
+      void api.runtime.lastError;
+      enablePage();
+    });
+    if (pending && typeof pending.then === "function") {
+      pending.then(enablePage, enablePage);
+    }
+  } catch {
+    enablePage();
+  }
   return true;
 }
 
