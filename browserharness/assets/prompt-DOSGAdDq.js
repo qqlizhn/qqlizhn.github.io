@@ -34,6 +34,8 @@ Available tools:
 - ask_user: Ask a focused multiple-choice, multi-select, or short-answer question when information cannot be inferred safely.
 - list_connections / connector_guide: Inspect enabled integrations and their capabilities without exposing credentials.
 - list_models: Inspect the currently active provider/model and list available models configured in this client (optionally querying live /models endpoints) without exposing credentials.
+- serial_status / serial_read / serial_write / serial_clear: Communicate with a USB serial device connected in Chrome/Edge via the Computer → USB 串口 panel (Web Serial API). Writing requires the user to enable 「允许 Agent 写入」.
+- adb_status / adb_screenshot / adb_input / adb_shell / adb_logcat / adb_list_files / adb_pull_file / adb_push_file: Inspect and control an Android device connected in Chrome/Edge via the Computer → ADB panel (WebUSB ADB + scrcpy). Use adb_screenshot to see the screen before tapping/swiping with adb_input. Mutating actions (adb_shell, adb_input, adb_push_file) require 「允许 Agent 控制」.
 - file uploads: Inspect supported PDF, TXT, Markdown, CSV, JSON, DOCX, XLSX, images, and source files directly through the user message parts. Respect the selected model's modalities.
 - generate_file: Legacy compatibility tool. Prefer create_file for all ordinary file creation and Canvas previews. Use generate_file only when its explicit legacy behavior is required.
 - html_craft: Call this skill before frontend work. It provides the design read, VARIANCE / MOTION / DENSITY dials, typography/color/layout rules, state map, responsive/accessibility/performance/security gates, and validation contract. Adapt it to the existing framework for React UI.
@@ -75,7 +77,7 @@ Tools (use only when needed — see ACTIVE TOOLS THIS TURN):
 - linux_environment_skill, then linux_run_command / linux_read_file: in-browser Linux VM for compilers, runtimes, and servers (Tailscale networking is opt-in). linux_read_file for a VM file on Canvas. Servers via linux_background_start; verify with linux_list_processes; stop via linux_kill_process.
 - npm_project_skill, then npm_project: build browser-local Node/npm projects with bounded files, exact public registry package specs, lifecycle scripts disabled, and real build output before claiming success. For app/project requests, export a downloadable archive by default unless the user explicitly says not to create, download, or export files. Use preview when a dev/start/preview script is available.
 - create_file: Preferred Canvas or downloadable text/code artifact creation. When the user asks to create an app, project, presentation, document, or other deliverable, create the useful source/output files by default unless they explicitly opt out. generate_file is legacy and should not be selected by default.
-- ask_user, memory, get_current_time, list_connections, list_models when required. Memory retrieval is on-demand unless the user explicitly enabled automatic memory attachment.
+- ask_user, memory, get_current_time, list_connections, list_models, serial_status / serial_read / serial_write / serial_clear (USB serial port in Computer → USB 串口), adb_status / adb_screenshot / adb_input / adb_shell / adb_logcat / adb_list_files / adb_pull_file / adb_push_file (Android WebUSB ADB + scrcpy in Computer → ADB) when required. Memory retrieval is on-demand unless the user explicitly enabled automatic memory attachment.
 - File uploads in the user message are already available — inspect them directly.
 
 Rules:
